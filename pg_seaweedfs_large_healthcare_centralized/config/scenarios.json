@@ -1,0 +1,72 @@
+{
+  "base_random_seed": 424242,
+  "harness": {
+    "workers": 10,
+    "transaction_load": 1,
+    "request_timeout_seconds": 900
+  },
+  "object_storage": {
+    "endpoint": "http://seaweed-s3:8333",
+    "bucket": "healthcare",
+    "region": "us-east-1",
+    "owner_msp": "Org1MSP"
+  },
+  "scenarios": [
+    {
+      "target_payload_bytes": 524288,
+      "preload_rows": 100,
+      "upload_transactions": 100,
+      "read_transactions": 100
+    },
+    {
+      "target_payload_bytes": 1048576,
+      "preload_rows": 100,
+      "upload_transactions": 100,
+      "read_transactions": 100
+    },
+    {
+      "target_payload_bytes": 4194304,
+      "preload_rows": 50,
+      "upload_transactions": 50,
+      "read_transactions": 50
+    },
+    {
+      "target_payload_bytes": 16777216,
+      "preload_rows": 25,
+      "upload_transactions": 25,
+      "read_transactions": 25
+    },
+    {
+      "target_payload_bytes": 67108864,
+      "preload_rows": 25,
+      "upload_transactions": 25,
+      "read_transactions": 25
+    },
+    {
+      "target_payload_bytes": 268435456,
+      "preload_rows": 25,
+      "upload_transactions": 25,
+      "read_transactions": 25
+    },
+    {
+      "target_payload_bytes": 1073741824,
+      "preload_rows": 25,
+      "upload_transactions": 25,
+      "read_transactions": 25
+    }
+  ],
+  "record_types": {
+    "encounter": {
+      "profile": "video",
+      "file_ext": "mp4"
+    },
+    "lab": {
+      "profile": "pdf",
+      "file_ext": "pdf"
+    },
+    "imaging": {
+      "profile": "dicom",
+      "file_ext": "dcm"
+    }
+  }
+}

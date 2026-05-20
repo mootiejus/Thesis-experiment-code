@@ -1,0 +1,126 @@
+{
+  "base_random_seed": 424242,
+  "pgbench": {
+    "clients": 10,
+    "jobs": 10,
+    "protocol": "prepared"
+  },
+  "scenarios": [
+    {
+      "target_payload_bytes": 64,
+      "preload_rows": 2000,
+      "upload_transactions": 10000,
+      "read_transactions": 10000
+    },
+    {
+      "target_payload_bytes": 256,
+      "preload_rows": 2000,
+      "upload_transactions": 8000,
+      "read_transactions": 10000
+    },
+    {
+      "target_payload_bytes": 1024,
+      "preload_rows": 1500,
+      "upload_transactions": 5000,
+      "read_transactions": 8000
+    },
+    {
+      "target_payload_bytes": 4096,
+      "preload_rows": 1000,
+      "upload_transactions": 3000,
+      "read_transactions": 5000
+    },
+    {
+      "target_payload_bytes": 16384,
+      "preload_rows": 500,
+      "upload_transactions": 1500,
+      "read_transactions": 3000
+    },
+    {
+      "target_payload_bytes": 65536,
+      "preload_rows": 200,
+      "upload_transactions": 500,
+      "read_transactions": 1500
+    },
+    {
+      "target_payload_bytes": 262144,
+      "preload_rows": 64,
+      "upload_transactions": 100,
+      "read_transactions": 500
+    },
+    {
+      "target_payload_bytes": 524288,
+      "preload_rows": 32,
+      "upload_transactions": 50,
+      "read_transactions": 250
+    },
+    {
+      "target_payload_bytes": 786432,
+      "preload_rows": 24,
+      "upload_transactions": 30,
+      "read_transactions": 150
+    },
+    {
+      "target_payload_bytes": 1048576,
+      "preload_rows": 16,
+      "upload_transactions": 20,
+      "read_transactions": 100
+    },
+    {
+      "target_payload_bytes": 1572864,
+      "preload_rows": 12,
+      "upload_transactions": 16,
+      "read_transactions": 80
+    },
+    {
+      "target_payload_bytes": 2097152,
+      "preload_rows": 10,
+      "upload_transactions": 12,
+      "read_transactions": 60
+    },
+    {
+      "target_payload_bytes": 3145728,
+      "preload_rows": 8,
+      "upload_transactions": 10,
+      "read_transactions": 40
+    },
+    {
+      "target_payload_bytes": 4194304,
+      "preload_rows": 6,
+      "upload_transactions": 8,
+      "read_transactions": 30
+    },
+    {
+      "target_payload_bytes": 6291456,
+      "preload_rows": 4,
+      "upload_transactions": 6,
+      "read_transactions": 20
+    },
+    {
+      "target_payload_bytes": 8388608,
+      "preload_rows": 3,
+      "upload_transactions": 4,
+      "read_transactions": 15
+    },
+    {
+      "target_payload_bytes": 10485760,
+      "preload_rows": 2,
+      "upload_transactions": 3,
+      "read_transactions": 10
+    }
+  ],
+  "record_types": {
+    "encounter": {
+      "table": "hc_bench.encounter_metadata",
+      "profile": "hybrid"
+    },
+    "lab": {
+      "table": "hc_bench.lab_result_metadata",
+      "profile": "distributed"
+    },
+    "imaging": {
+      "table": "hc_bench.imaging_study_header",
+      "profile": "concentrated"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "base_random_seed": 424242,
+  "fabric": {
+    "channel": "healthcarechannel",
+    "chaincode": "healthcare",
+    "world_state_db": "LevelDB",
+    "caliper_workers": 10,
+    "transaction_load": 1,
+    "request_timeout_seconds": 300
+  },
+  "scenarios": [
+    {
+      "target_payload_bytes": 64,
+      "preload_rows": 200,
+      "upload_transactions": 1000,
+      "read_transactions": 1000
+    },
+    {
+      "target_payload_bytes": 256,
+      "preload_rows": 200,
+      "upload_transactions": 800,
+      "read_transactions": 1000
+    },
+    {
+      "target_payload_bytes": 1024,
+      "preload_rows": 150,
+      "upload_transactions": 500,
+      "read_transactions": 800
+    },
+    {
+      "target_payload_bytes": 4096,
+      "preload_rows": 100,
+      "upload_transactions": 300,
+      "read_transactions": 500
+    },
+    {
+      "target_payload_bytes": 16384,
+      "preload_rows": 50,
+      "upload_transactions": 150,
+      "read_transactions": 300
+    },
+    {
+      "target_payload_bytes": 65536,
+      "preload_rows": 20,
+      "upload_transactions": 50,
+      "read_transactions": 150
+    },
+    {
+      "target_payload_bytes": 262144,
+      "preload_rows": 10,
+      "upload_transactions": 50,
+      "read_transactions": 50
+    },
+    {
+      "target_payload_bytes": 524288,
+      "preload_rows": 10,
+      "upload_transactions": 50,
+      "read_transactions": 50
+    },
+    {
+      "target_payload_bytes": 786432,
+      "preload_rows": 10,
+      "upload_transactions": 50,
+      "read_transactions": 50
+    },
+    {
+      "target_payload_bytes": 1048576,
+      "preload_rows": 10,
+      "upload_transactions": 50,
+      "read_transactions": 50
+    }
+  ],
+  "record_types": {
+    "encounter": {
+      "profile": "hybrid",
+      "create_function": "CreateEncounter",
+      "read_function": "ReadEncounter"
+    },
+    "lab": {
+      "profile": "distributed",
+      "create_function": "CreateLabResult",
+      "read_function": "ReadLabResult"
+    },
+    "imaging": {
+      "profile": "concentrated",
+      "create_function": "CreateImagingStudy",
+      "read_function": "ReadImagingStudy"
+    }
+  }
+}

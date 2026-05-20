@@ -1,0 +1,11 @@
+.env
+node_modules/
+organizations/
+channel-artifacts/
+chaincode/build/
+chaincode/go/.cache/
+generated/
+results/
+*.log
+__pycache__/
+*.py[cod]

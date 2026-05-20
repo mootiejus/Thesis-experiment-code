@@ -1,0 +1,84 @@
+{
+  "base_random_seed": 424242,
+  "fabric": {
+    "channel": "healthcarefileschannel",
+    "chaincode": "healthcare-files",
+    "world_state_db": "LevelDB",
+    "caliper_workers": 10,
+    "transaction_load": 1,
+    "request_timeout_seconds": 900
+  },
+  "ipfs": {
+    "upload_api": "http://ipfs0.org1:5001",
+    "read_api": "http://ipfs1.org2:5001",
+    "upload_node": "ipfs0.org1",
+    "read_node": "ipfs1.org2",
+    "cid_version": 1,
+    "chunker": "size-262144",
+    "pin_on_add": true
+  },
+  "scenarios": [
+    {
+      "target_payload_bytes": 524288,
+      "preload_rows": 100,
+      "upload_transactions": 100,
+      "read_transactions": 100
+    },
+    {
+      "target_payload_bytes": 1048576,
+      "preload_rows": 100,
+      "upload_transactions": 100,
+      "read_transactions": 100
+    },
+    {
+      "target_payload_bytes": 4194304,
+      "preload_rows": 50,
+      "upload_transactions": 50,
+      "read_transactions": 50
+    },
+    {
+      "target_payload_bytes": 16777216,
+      "preload_rows": 25,
+      "upload_transactions": 25,
+      "read_transactions": 25
+    },
+    {
+      "target_payload_bytes": 67108864,
+      "preload_rows": 25,
+      "upload_transactions": 25,
+      "read_transactions": 25
+    },
+    {
+      "target_payload_bytes": 268435456,
+      "preload_rows": 25,
+      "upload_transactions": 25,
+      "read_transactions": 25
+    },
+    {
+      "target_payload_bytes": 1073741824,
+      "preload_rows": 25,
+      "upload_transactions": 25,
+      "read_transactions": 25
+    }
+  ],
+  "record_types": {
+    "encounter": {
+      "profile": "video",
+      "file_ext": "mp4",
+      "create_function": "PutFileRecord",
+      "read_function": "GetFileRecord"
+    },
+    "lab": {
+      "profile": "pdf",
+      "file_ext": "pdf",
+      "create_function": "PutFileRecord",
+      "read_function": "GetFileRecord"
+    },
+    "imaging": {
+      "profile": "dicom",
+      "file_ext": "dcm",
+      "create_function": "PutFileRecord",
+      "read_function": "GetFileRecord"
+    }
+  }
+}

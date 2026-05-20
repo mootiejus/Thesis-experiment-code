@@ -1,0 +1,154 @@
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:18.3}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-healthbench}
+      POSTGRES_USER: ${POSTGRES_USER:-bench}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-benchpass}
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    ports:
+      - "${POSTGRES_PORT:-55432}:5432"
+    cpus: ${POSTGRES_CPUS:-1.00}
+    cpuset: "${POSTGRES_CPUSET:-0}"
+    mem_limit: ${POSTGRES_MEM_LIMIT:-3g}
+    memswap_limit: ${POSTGRES_MEMSWAP_LIMIT:-3g}
+    pids_limit: ${POSTGRES_PIDS_LIMIT:-256}
+    volumes:
+      - pgdata_pg18:/var/lib/postgresql
+      - ./postgres/conf/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bench} -d ${POSTGRES_DB:-healthbench}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  seaweed-master:
+    image: ${SEAWEED_IMAGE:-chrislusf/seaweedfs:latest}
+    command: >
+      master
+      -ip=seaweed-master
+      -mdir=/data
+      -defaultReplication=000
+      -volumeSizeLimitMB=2048
+    cpus: ${SEAWEED_MASTER_CPUS:-0.25}
+    cpuset: "${SEAWEED_MASTER_CPUSET:-1}"
+    mem_limit: ${SEAWEED_MASTER_MEM_LIMIT:-256m}
+    memswap_limit: ${SEAWEED_MASTER_MEMSWAP_LIMIT:-256m}
+    pids_limit: ${SEAWEED_MASTER_PIDS_LIMIT:-128}
+    volumes:
+      - seaweed_master:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:9333/cluster/status >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+
+  seaweed-volume:
+    image: ${SEAWEED_IMAGE:-chrislusf/seaweedfs:latest}
+    depends_on:
+      seaweed-master:
+        condition: service_healthy
+    command: >
+      volume
+      -mserver=seaweed-master:9333
+      -ip=seaweed-volume
+      -port=8080
+      -dir=/data
+      -max=0
+    cpus: ${SEAWEED_VOLUME_CPUS:-3.00}
+    cpuset: "${SEAWEED_VOLUME_CPUSET:-2-4}"
+    mem_limit: ${SEAWEED_VOLUME_MEM_LIMIT:-4g}
+    memswap_limit: ${SEAWEED_VOLUME_MEMSWAP_LIMIT:-4g}
+    pids_limit: ${SEAWEED_VOLUME_PIDS_LIMIT:-256}
+    volumes:
+      - seaweed_volume:/data
+
+  seaweed-filer:
+    image: ${SEAWEED_IMAGE:-chrislusf/seaweedfs:latest}
+    depends_on:
+      seaweed-master:
+        condition: service_healthy
+    command: >
+      filer
+      -master=seaweed-master:9333
+      -ip=seaweed-filer
+      -port=8888
+    cpus: ${SEAWEED_FILER_CPUS:-0.50}
+    cpuset: "${SEAWEED_FILER_CPUSET:-5}"
+    mem_limit: ${SEAWEED_FILER_MEM_LIMIT:-512m}
+    memswap_limit: ${SEAWEED_FILER_MEMSWAP_LIMIT:-512m}
+    pids_limit: ${SEAWEED_FILER_PIDS_LIMIT:-128}
+    volumes:
+      - seaweed_filer:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8888/ >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+
+  seaweed-s3:
+    image: ${SEAWEED_IMAGE:-chrislusf/seaweedfs:latest}
+    depends_on:
+      seaweed-filer:
+        condition: service_healthy
+    command: >
+      s3
+      -filer=seaweed-filer:8888
+      -port=8333
+      -config=/etc/seaweedfs/s3.config
+    ports:
+      - "${SEAWEED_S3_PORT:-8333}:8333"
+    cpus: ${SEAWEED_S3_CPUS:-6.50}
+    cpuset: "${SEAWEED_S3_CPUSET:-6-12}"
+    mem_limit: ${SEAWEED_S3_MEM_LIMIT:-2304m}
+    memswap_limit: ${SEAWEED_S3_MEMSWAP_LIMIT:-2304m}
+    pids_limit: ${SEAWEED_S3_PIDS_LIMIT:-128}
+    volumes:
+      - ./config/seaweedfs/s3.config:/etc/seaweedfs/s3.config:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8333/status >/dev/null 2>&1 || wget -q -O - http://127.0.0.1:8333/ >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  bench:
+    build:
+      context: ./bench
+      dockerfile: Dockerfile
+    image: pg-seaweedfs-bench:latest
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seaweed-s3:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER:-bench}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-benchpass}
+      PGDATABASE: ${POSTGRES_DB:-healthbench}
+      S3_ENDPOINT: http://seaweed-s3:8333
+      S3_ACCESS_KEY: admin
+      S3_SECRET_KEY: admin-secret
+      S3_BUCKET: healthcare
+      S3_REGION: us-east-1
+    cpus: ${BENCH_CPUS:-6.75}
+    cpuset: "${BENCH_CPUSET:-13-19}"
+    mem_limit: ${BENCH_MEM_LIMIT:-4g}
+    memswap_limit: ${BENCH_MEMSWAP_LIMIT:-4g}
+    pids_limit: ${BENCH_PIDS_LIMIT:-256}
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    entrypoint: ["/bin/sh", "-c", "sleep infinity"]
+
+volumes:
+  pgdata_pg18:
+  seaweed_master:
+  seaweed_volume:
+  seaweed_filer:
